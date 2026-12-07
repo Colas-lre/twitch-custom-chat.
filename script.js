@@ -117,7 +117,19 @@ function displayMessage(data) {
   const messageId = data.msgId || "";
   const channelPointKey = getChannelPointMessageKey(username, message);
 
-  // Le message est déjà présenté dans le bloc personnalisé de récompense.
+  // Twitch ajoute ce tag aux messages envoyés via une récompense avec saisie de texte.
+  // On les ignore avant même de créer leur élément dans le chat.
+  const tags = data.tags || {};
+  const isChannelPointMessage = Boolean(
+    tags["custom-reward-id"] ||
+    tags.customRewardId ||
+    data.customRewardId ||
+    data.customReward
+  );
+
+  if (isChannelPointMessage) return;
+
+  // Filet de sécurité si le tag n'est pas transmis par StreamElements.
   if (channelPointMessages.has(channelPointKey)) return;
 
   const color = /^#[0-9a-f]{6}$/i.test(data.displayColor || "")
