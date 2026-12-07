@@ -517,6 +517,31 @@ window.addEventListener("onEventReceived", function(obj) {
   const listener = obj.detail.listener;
   const event = obj.detail.event;
 
+  // Diagnostic temporaire : inspecte les champs d'identité/couleur transmis
+  // par StreamElements, sans afficher le contenu des messages des utilisateurs.
+  if (["message", "follower-latest", "subscriber-latest", "event"].includes(listener)) {
+    const payload = listener === "message"
+      ? (event && event.data)
+      : listener === "event" && event && event.data
+        ? event.data
+        : event;
+
+    console.log("[Twitch Custom Chat - diagnostic]", {
+      listener,
+      eventKeys: event && typeof event === "object" ? Object.keys(event) : [],
+      payloadKeys: payload && typeof payload === "object" ? Object.keys(payload) : [],
+      name: payload && payload.name,
+      username: payload && payload.username,
+      displayName: payload && payload.displayName,
+      nick: payload && payload.nick,
+      userId: payload && payload.userId,
+      displayColor: payload && payload.displayColor,
+      tagsKeys: payload && payload.tags && typeof payload.tags === "object"
+        ? Object.keys(payload.tags)
+        : []
+    });
+  }
+
   if (
     listener === "event" &&
     event &&
