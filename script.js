@@ -250,6 +250,22 @@ function truncateUsername(username) {
   return name.length > 14 ? name.slice(0, 14) + "..." : name;
 }
 
+function ensureReadableEventUsernameColor(color) {
+  if (!/^#[0-9a-f]{6}$/i.test(color || "")) return "#000000";
+
+  const red = parseInt(color.slice(1, 3), 16);
+  const green = parseInt(color.slice(3, 5), 16);
+  const blue = parseInt(color.slice(5, 7), 16);
+
+  // Les blancs et gris très clairs deviennent noirs pour rester visibles
+  // sur les en-têtes blancs des événements.
+  const brightest = Math.max(red, green, blue);
+  const darkest = Math.min(red, green, blue);
+  const isLightNeutral = brightest >= 175 && (brightest - darkest) <= 55;
+
+  return isLightNeutral ? "#000000" : color;
+}
+
 function getEventUsernameColor(data, username) {
   const possibleColors = [
     data && data.displayColor,
@@ -262,12 +278,12 @@ function getEventUsernameColor(data, username) {
     color => /^#[0-9a-f]{6}$/i.test(color || "")
   );
 
-  if (eventColor) return eventColor;
+  if (eventColor) return ensureReadableEventUsernameColor(eventColor);
 
   const normalizedUsername = String(username || "").trim().toLowerCase();
   const rememberedColor = userColorRegistry.get(normalizedUsername);
 
-  if (rememberedColor) return rememberedColor;
+  if (rememberedColor) return ensureReadableEventUsernameColor(rememberedColor);
 
   // Couleur de remplacement contrastée, stable pour chaque pseudo.
   let hash = 0;
@@ -275,7 +291,7 @@ function getEventUsernameColor(data, username) {
     hash = (hash * 31 + normalizedUsername.charCodeAt(i)) >>> 0;
   }
 
-  return EVENT_FALLBACK_COLORS[hash % EVENT_FALLBACK_COLORS.length];
+  return ensureReadableEventUsernameColor(EVENT_FALLBACK_COLORS[hash % EVENT_FALLBACK_COLORS.length]);
 }
 
 function addEventBlock(className, text, message = "", username = "", usernameColor = "#FFFFFF") {
