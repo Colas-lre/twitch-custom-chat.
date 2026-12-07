@@ -117,9 +117,35 @@ function displayMessage(data) {
   const messageId = data.msgId || "";
   const channelPointKey = getChannelPointMessageKey(username, message);
 
+  // Masquer les commandes de chat (préfixe habituel Twitch).
+  if (String(message).trim().startsWith("!")) return;
+
+  // Masquer les bots connus et les comptes explicitement signalés comme bots.
+  const normalizedUsername = String(username).trim().toLowerCase();
+  const knownBots = new Set([
+    "nightbot",
+    "streamelements",
+    "moobot",
+    "fossabot",
+    "wizebot",
+    "streamlabs",
+    "soundalerts",
+    "sery_bot"
+  ]);
+  const tags = data.tags || {};
+  const isBot = Boolean(
+    data.isBot ||
+    data.bot ||
+    data.userType === "bot" ||
+    tags.bot ||
+    tags["user-type"] === "bot" ||
+    knownBots.has(normalizedUsername)
+  );
+
+  if (isBot) return;
+
   // Twitch ajoute ce tag aux messages envoyés via une récompense avec saisie de texte.
   // On les ignore avant même de créer leur élément dans le chat.
-  const tags = data.tags || {};
   const isChannelPointMessage = Boolean(
     tags["custom-reward-id"] ||
     tags.customRewardId ||
@@ -207,14 +233,28 @@ function truncateUsername(username) {
   return name.length > 14 ? name.slice(0, 14) + "..." : name;
 }
 
-function addEventBlock(className, text, message = "") {
+function getEventUsernameColor(data) {
+  const color = data && data.displayColor;
+  return /^#[0-9a-f]{6}$/i.test(color || "") ? color : "#FFFFFF";
+}
+
+function addEventBlock(className, text, message = "", username = "", usernameColor = "#FFFFFF") {
   const eventElement = document.createElement("div");
   eventElement.className = "chat-event " + className;
 
   if (message) {
     const header = document.createElement("div");
     header.className = "chat-event-header";
-    header.textContent = text;
+
+    if (username && text.startsWith(username)) {
+      const nameElement = document.createElement("span");
+      nameElement.textContent = username;
+      nameElement.style.color = usernameColor;
+      header.appendChild(nameElement);
+      header.appendChild(document.createTextNode(text.slice(username.length)));
+    } else {
+      header.textContent = text;
+    }
 
     const body = document.createElement("div");
     body.className = "chat-event-message";
@@ -222,6 +262,12 @@ function addEventBlock(className, text, message = "") {
 
     eventElement.appendChild(header);
     eventElement.appendChild(body);
+  } else if (username && text.startsWith(username)) {
+    const nameElement = document.createElement("span");
+    nameElement.textContent = username;
+    nameElement.style.color = usernameColor;
+    eventElement.appendChild(nameElement);
+    eventElement.appendChild(document.createTextNode(text.slice(username.length)));
   } else {
     eventElement.textContent = text;
   }
@@ -248,7 +294,10 @@ function displayFollow(data) {
   const username = truncateUsername(data.name);
   addEventBlock(
     "chat-event-filled",
-    username + " vient de follow la chaîne !"
+    username + " vient de follow la chaîne !",
+    "",
+    username,
+    getEventUsernameColor(data)
   );
 }
 
@@ -265,9 +314,9 @@ function displaySubscription(data) {
     : username + " vient de s'abonner à la chaîne !";
 
   if (message) {
-    addEventBlock("chat-event-outlined", text, message);
+    addEventBlock("chat-event-outlined", text, message, username, getEventUsernameColor(data));
   } else {
-    addEventBlock("chat-event-filled", text);
+    addEventBlock("chat-event-filled", text, "", username, getEventUsernameColor(data));
   }
 }
 
@@ -312,7 +361,12 @@ function displayChannelPointsRedemption(data) {
 
   const description = document.createElement("span");
   description.className = "chat-event-channel-points-name";
-  description.textContent = username + " : " + rewardName;
+
+  const nameElement = document.createElement("span");
+  nameElement.textContent = username;
+  nameElement.style.color = getEventUsernameColor(data);
+  description.appendChild(nameElement);
+  description.appendChild(document.createTextNode(" : " + rewardName));
 
   const cost = document.createElement("span");
   cost.className = "chat-event-channel-points-cost";
