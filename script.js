@@ -535,6 +535,7 @@ window.addEventListener("onEventReceived", function(obj) {
       displayName: payload && payload.displayName,
       nick: payload && payload.nick,
       userId: payload && payload.userId,
+      providerId: payload && payload.providerId,
       displayColor: payload && payload.displayColor,
       tagsKeys: payload && payload.tags && typeof payload.tags === "object"
         ? Object.keys(payload.tags)
