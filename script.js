@@ -3,6 +3,20 @@ const chatContainer = document.getElementById("chat-messages");
 const MAX_MESSAGES = 50;
 const messageRegistry = new Map();
 
+// Mémorise les couleurs Twitch observées dans les messages du chat.
+const userColorRegistry = new Map();
+
+const EVENT_FALLBACK_COLORS = [
+  "#D65A5A",
+  "#3F86D9",
+  "#269B78",
+  "#A06AD6",
+  "#C17A2C",
+  "#C04F91",
+  "#368E9B",
+  "#7777D8"
+];
+
 // Empêche l'affichage en double des messages accompagnant une récompense
 // de points de chaîne, qu'ils arrivent avant ou après l'événement de récompense.
 const channelPointMessages = new Map();
@@ -162,6 +176,9 @@ function displayMessage(data) {
     ? data.displayColor
     : "#FFFFFF";
 
+  // Conserve la vraie couleur Twitch du spectateur pour ses prochains événements.
+  userColorRegistry.set(String(username).trim().toLowerCase(), color);
+
   // Cadre principal
   const messageElement = document.createElement("div");
   messageElement.className = "chat-message";
@@ -233,9 +250,32 @@ function truncateUsername(username) {
   return name.length > 14 ? name.slice(0, 14) + "..." : name;
 }
 
-function getEventUsernameColor(data) {
-  const color = data && data.displayColor;
-  return /^#[0-9a-f]{6}$/i.test(color || "") ? color : "#FFFFFF";
+function getEventUsernameColor(data, username) {
+  const possibleColors = [
+    data && data.displayColor,
+    data && data.color,
+    data && data.tags && data.tags.color,
+    data && data.tags && data.tags["color"]
+  ];
+
+  const eventColor = possibleColors.find(
+    color => /^#[0-9a-f]{6}$/i.test(color || "")
+  );
+
+  if (eventColor) return eventColor;
+
+  const normalizedUsername = String(username || "").trim().toLowerCase();
+  const rememberedColor = userColorRegistry.get(normalizedUsername);
+
+  if (rememberedColor) return rememberedColor;
+
+  // Couleur de remplacement contrastée, stable pour chaque pseudo.
+  let hash = 0;
+  for (let i = 0; i < normalizedUsername.length; i++) {
+    hash = (hash * 31 + normalizedUsername.charCodeAt(i)) >>> 0;
+  }
+
+  return EVENT_FALLBACK_COLORS[hash % EVENT_FALLBACK_COLORS.length];
 }
 
 function addEventBlock(className, text, message = "", username = "", usernameColor = "#FFFFFF") {
@@ -297,7 +337,7 @@ function displayFollow(data) {
     username + " vient de follow la chaîne !",
     "",
     username,
-    getEventUsernameColor(data)
+    getEventUsernameColor(data, data.name)
   );
 }
 
@@ -314,9 +354,9 @@ function displaySubscription(data) {
     : username + " vient de s'abonner à la chaîne !";
 
   if (message) {
-    addEventBlock("chat-event-outlined", text, message, username, getEventUsernameColor(data));
+    addEventBlock("chat-event-outlined", text, message, username, getEventUsernameColor(data, data.name));
   } else {
-    addEventBlock("chat-event-filled", text, "", username, getEventUsernameColor(data));
+    addEventBlock("chat-event-filled", text, "", username, getEventUsernameColor(data, data.name));
   }
 }
 
@@ -364,7 +404,7 @@ function displayChannelPointsRedemption(data) {
 
   const nameElement = document.createElement("span");
   nameElement.textContent = username;
-  nameElement.style.color = getEventUsernameColor(data);
+  nameElement.style.color = getEventUsernameColor(data, data.displayName || data.username || data.name);
   description.appendChild(nameElement);
   description.appendChild(document.createTextNode(" : " + rewardName));
 
