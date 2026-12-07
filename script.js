@@ -146,6 +146,80 @@ function displayMessage(data) {
   chatContainer.scrollTop = chatContainer.scrollHeight;
 }
 
+
+/* =========================================
+   AFFICHAGE DES ÉVÉNEMENTS TWITCH
+========================================= */
+
+function truncateUsername(username) {
+  const name = String(username || "Utilisateur");
+  return name.length > 14 ? name.slice(0, 14) + "..." : name;
+}
+
+function addEventBlock(className, text, message = "") {
+  const eventElement = document.createElement("div");
+  eventElement.className = "chat-event " + className;
+
+  if (message) {
+    const header = document.createElement("div");
+    header.className = "chat-event-header";
+    header.textContent = text;
+
+    const body = document.createElement("div");
+    body.className = "chat-event-message";
+    body.textContent = message;
+
+    eventElement.appendChild(header);
+    eventElement.appendChild(body);
+  } else {
+    eventElement.textContent = text;
+  }
+
+  chatContainer.appendChild(eventElement);
+
+  while (chatContainer.children.length > MAX_MESSAGES) {
+    const oldestMessage = chatContainer.firstElementChild;
+    const oldId = oldestMessage.dataset.messageId;
+
+    if (oldId) {
+      messageRegistry.delete(oldId);
+    }
+
+    chatContainer.removeChild(oldestMessage);
+  }
+
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function displayFollow(data) {
+  if (!data) return;
+
+  const username = truncateUsername(data.name);
+  addEventBlock(
+    "chat-event-filled",
+    username + " vient de follow la chaîne !"
+  );
+}
+
+function displaySubscription(data) {
+  if (!data) return;
+
+  const username = truncateUsername(data.name);
+  const months = Math.max(1, Number(data.amount) || 1);
+  const message = String(data.message || "").trim();
+  const isResub = months > 1;
+
+  const text = isResub
+    ? username + " : vient de resub à la chaîne !! " + months + " mois"
+    : username + " vient de s'abonner à la chaîne !";
+
+  if (message) {
+    addEventBlock("chat-event-outlined", text, message);
+  } else {
+    addEventBlock("chat-event-filled", text);
+  }
+}
+
 /* =========================================
    SUPPRESSION D'UN MESSAGE
 ========================================= */
@@ -185,6 +259,16 @@ function deleteUserMessages(userId) {
 window.addEventListener("onEventReceived", function(obj) {
   const listener = obj.detail.listener;
   const event = obj.detail.event;
+
+  if (listener === "follower-latest") {
+    displayFollow(event);
+    return;
+  }
+
+  if (listener === "subscriber-latest") {
+    displaySubscription(event);
+    return;
+  }
 
   if (listener === "message") {
     displayMessage(event.data);
