@@ -144,7 +144,8 @@ function displayMessage(data) {
     "wizebot",
     "streamlabs",
     "soundalerts",
-    "sery_bot"
+    "sery_bot",
+    "colaasbot"
   ]);
   const tags = data.tags || {};
   const isBot = Boolean(
