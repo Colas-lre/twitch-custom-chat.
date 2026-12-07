@@ -220,6 +220,72 @@ function displaySubscription(data) {
   }
 }
 
+
+/* =========================================
+   AFFICHAGE DES POINTS DE CHAÎNE
+========================================= */
+
+function displayChannelPointsRedemption(data) {
+  if (!data) return;
+
+  const username = truncateUsername(
+    data.displayName || data.username || data.name
+  );
+  const rewardName = String(data.redemption || data.reward || "Récompense");
+  const price = Number(data.amount);
+  const formattedPrice = Number.isFinite(price)
+    ? price.toLocaleString("fr-FR") + " pts"
+    : "";
+
+  const hasMessage = Boolean(
+    data.message && String(data.message).trim()
+  );
+
+  const eventElement = document.createElement("div");
+  eventElement.className = hasMessage
+    ? "chat-event chat-event-outlined chat-event-channel-points"
+    : "chat-event chat-event-filled chat-event-channel-points";
+
+  const header = document.createElement("div");
+  header.className = hasMessage
+    ? "chat-event-header chat-event-channel-points-header"
+    : "chat-event-channel-points-header";
+
+  const description = document.createElement("span");
+  description.className = "chat-event-channel-points-name";
+  description.textContent = username + " : " + rewardName;
+
+  const cost = document.createElement("span");
+  cost.className = "chat-event-channel-points-cost";
+  cost.textContent = formattedPrice;
+
+  header.appendChild(description);
+  header.appendChild(cost);
+  eventElement.appendChild(header);
+
+  if (hasMessage) {
+    const message = document.createElement("div");
+    message.className = "chat-event-message";
+    message.textContent = String(data.message).trim();
+    eventElement.appendChild(message);
+  }
+
+  chatContainer.appendChild(eventElement);
+
+  while (chatContainer.children.length > MAX_MESSAGES) {
+    const oldestMessage = chatContainer.firstElementChild;
+    const oldId = oldestMessage.dataset.messageId;
+
+    if (oldId) {
+      messageRegistry.delete(oldId);
+    }
+
+    chatContainer.removeChild(oldestMessage);
+  }
+
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
 /* =========================================
    SUPPRESSION D'UN MESSAGE
 ========================================= */
@@ -259,6 +325,15 @@ function deleteUserMessages(userId) {
 window.addEventListener("onEventReceived", function(obj) {
   const listener = obj.detail.listener;
   const event = obj.detail.event;
+
+  if (
+    listener === "event" &&
+    event &&
+    event.type === "channelPointsRedemption"
+  ) {
+    displayChannelPointsRedemption(event.data);
+    return;
+  }
 
   if (listener === "follower-latest") {
     displayFollow(event);
