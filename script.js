@@ -175,9 +175,25 @@ function displayMessage(data) {
   const hasTwitchColor = /^#[0-9a-f]{6}$/i.test(data.displayColor || "");
   const color = hasTwitchColor ? data.displayColor : "#FFFFFF";
 
-  // Mémorise uniquement une vraie couleur Twitch reçue, jamais la couleur de secours.
+  // Mémorise la vraie couleur Twitch sous toutes les variantes du pseudo.
+  // Les événements StreamElements utilisent souvent le nom de compte (nick/name),
+  // tandis que les messages classiques fournissent aussi le nom d'affichage.
   if (hasTwitchColor) {
-    userColorRegistry.set(String(username).trim().toLowerCase(), data.displayColor);
+    const possibleNames = [
+      username,
+      data.displayName,
+      data.nick,
+      data.name,
+      data.username,
+      data.tags && data.tags["display-name"]
+    ];
+
+    possibleNames.forEach((name) => {
+      const normalizedName = String(name || "").trim().toLowerCase();
+      if (normalizedName) {
+        userColorRegistry.set(normalizedName, data.displayColor);
+      }
+    });
   }
 
   // Cadre principal
@@ -272,9 +288,27 @@ function getEventUsernameColor(data, username) {
     ? data.displayColor
     : null;
 
-  const normalizedUsername = String(username || "").trim().toLowerCase();
-  const actualTwitchColor = eventColor || userColorRegistry.get(normalizedUsername) || "#FFFFFF";
+  // Selon le type d'événement, StreamElements peut fournir name, username
+  // ou displayName. On essaie toutes les variantes connues du même utilisateur.
+  const possibleNames = [
+    username,
+    data && data.name,
+    data && data.username,
+    data && data.displayName,
+    data && data.nick,
+    data && data.sender
+  ];
 
+  let cachedColor = null;
+  for (const name of possibleNames) {
+    const normalizedName = String(name || "").trim().toLowerCase();
+    if (normalizedName && userColorRegistry.has(normalizedName)) {
+      cachedColor = userColorRegistry.get(normalizedName);
+      break;
+    }
+  }
+
+  const actualTwitchColor = eventColor || cachedColor || "#FFFFFF";
   return ensureReadableEventUsernameColor(actualTwitchColor);
 }
 
