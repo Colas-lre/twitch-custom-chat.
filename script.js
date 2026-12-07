@@ -3,6 +3,39 @@ const chatContainer = document.getElementById("chat-messages");
 const MAX_MESSAGES = 50;
 const messageRegistry = new Map();
 
+// Empêche l'affichage en double des messages accompagnant une récompense
+// de points de chaîne, qu'ils arrivent avant ou après l'événement de récompense.
+const channelPointMessages = new Map();
+
+function getChannelPointMessageKey(username, message) {
+  return String(username || "").trim().toLocaleLowerCase() +
+    "::" +
+    String(message || "").trim();
+}
+
+function registerChannelPointMessage(username, message) {
+  const cleanMessage = String(message || "").trim();
+  if (!cleanMessage) return;
+
+  const key = getChannelPointMessageKey(username, cleanMessage);
+  channelPointMessages.set(key, true);
+
+  // Nettoyage automatique pour ne pas affecter un message ultérieur.
+  setTimeout(() => channelPointMessages.delete(key), 10000);
+
+  // Si le message natif est déjà apparu, on le retire.
+  Array.from(chatContainer.querySelectorAll(".chat-message")).forEach(element => {
+    if (
+      element.dataset.rawUsername === String(username || "").trim().toLocaleLowerCase() &&
+      element.dataset.rawMessage === cleanMessage
+    ) {
+      const messageId = element.dataset.messageId;
+      if (messageId) messageRegistry.delete(messageId);
+      element.remove();
+    }
+  });
+}
+
 /* =========================================
    GESTION DES EMOTES
 ========================================= */
@@ -82,6 +115,10 @@ function displayMessage(data) {
   const message = data.text || "";
   const userId = data.userId || "";
   const messageId = data.msgId || "";
+  const channelPointKey = getChannelPointMessageKey(username, message);
+
+  // Le message est déjà présenté dans le bloc personnalisé de récompense.
+  if (channelPointMessages.has(channelPointKey)) return;
 
   const color = /^#[0-9a-f]{6}$/i.test(data.displayColor || "")
     ? data.displayColor
@@ -93,6 +130,8 @@ function displayMessage(data) {
 
   messageElement.dataset.messageId = messageId;
   messageElement.dataset.userId = userId;
+  messageElement.dataset.rawUsername = String(username).trim().toLocaleLowerCase();
+  messageElement.dataset.rawMessage = message.trim();
 
   // Contenu
   const contentElement = document.createElement("div");
@@ -241,6 +280,14 @@ function displayChannelPointsRedemption(data) {
     data.message && String(data.message).trim()
   );
 
+  // Enregistre le message pour ignorer sa copie envoyée comme message de chat.
+  if (hasMessage) {
+    registerChannelPointMessage(
+      data.displayName || data.username || data.name,
+      data.message
+    );
+  }
+
   const eventElement = document.createElement("div");
   eventElement.className = hasMessage
     ? "chat-event chat-event-outlined chat-event-channel-points"
@@ -325,12 +372,6 @@ function deleteUserMessages(userId) {
 window.addEventListener("onEventReceived", function(obj) {
   const listener = obj.detail.listener;
   const event = obj.detail.event;
-
-  // DIAGNOSTIC TEMPORAIRE : afficher les événements reçus par StreamElements
-  console.log("[CHAT DEBUG] Événement reçu :", {
-    listener: listener,
-    event: event
-  });
 
   if (
     listener === "event" &&
