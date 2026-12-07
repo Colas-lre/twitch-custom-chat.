@@ -172,12 +172,13 @@ function displayMessage(data) {
   // Filet de sécurité si le tag n'est pas transmis par StreamElements.
   if (channelPointMessages.has(channelPointKey)) return;
 
-  const color = /^#[0-9a-f]{6}$/i.test(data.displayColor || "")
-    ? data.displayColor
-    : "#FFFFFF";
+  const hasTwitchColor = /^#[0-9a-f]{6}$/i.test(data.displayColor || "");
+  const color = hasTwitchColor ? data.displayColor : "#FFFFFF";
 
-  // Conserve la vraie couleur Twitch du spectateur pour ses prochains événements.
-  userColorRegistry.set(String(username).trim().toLowerCase(), color);
+  // Mémorise uniquement une vraie couleur Twitch reçue, jamais la couleur de secours.
+  if (hasTwitchColor) {
+    userColorRegistry.set(String(username).trim().toLowerCase(), data.displayColor);
+  }
 
   // Cadre principal
   const messageElement = document.createElement("div");
@@ -257,41 +258,24 @@ function ensureReadableEventUsernameColor(color) {
   const green = parseInt(color.slice(3, 5), 16);
   const blue = parseInt(color.slice(5, 7), 16);
 
-  // Les blancs et gris très clairs deviennent noirs pour rester visibles
-  // sur les en-têtes blancs des événements.
+  // Remplace les blancs et gris très clairs par du noir sur les fonds blancs.
   const brightest = Math.max(red, green, blue);
   const darkest = Math.min(red, green, blue);
-  const isLightNeutral = brightest >= 175 && (brightest - darkest) <= 55;
+  const isLightGrayOrWhite = brightest >= 175 && (brightest - darkest) <= 55;
 
-  return isLightNeutral ? "#000000" : color;
+  return isLightGrayOrWhite ? "#000000" : color;
 }
 
 function getEventUsernameColor(data, username) {
-  const possibleColors = [
-    data && data.displayColor,
-    data && data.color,
-    data && data.tags && data.tags.color,
-    data && data.tags && data.tags["color"]
-  ];
-
-  const eventColor = possibleColors.find(
-    color => /^#[0-9a-f]{6}$/i.test(color || "")
-  );
-
-  if (eventColor) return ensureReadableEventUsernameColor(eventColor);
+  // Même source que pour les messages classiques : la couleur Twitch displayColor.
+  const eventColor = data && /^#[0-9a-f]{6}$/i.test(data.displayColor || "")
+    ? data.displayColor
+    : null;
 
   const normalizedUsername = String(username || "").trim().toLowerCase();
-  const rememberedColor = userColorRegistry.get(normalizedUsername);
+  const actualTwitchColor = eventColor || userColorRegistry.get(normalizedUsername) || "#FFFFFF";
 
-  if (rememberedColor) return ensureReadableEventUsernameColor(rememberedColor);
-
-  // Couleur de remplacement contrastée, stable pour chaque pseudo.
-  let hash = 0;
-  for (let i = 0; i < normalizedUsername.length; i++) {
-    hash = (hash * 31 + normalizedUsername.charCodeAt(i)) >>> 0;
-  }
-
-  return ensureReadableEventUsernameColor(EVENT_FALLBACK_COLORS[hash % EVENT_FALLBACK_COLORS.length]);
+  return ensureReadableEventUsernameColor(actualTwitchColor);
 }
 
 function addEventBlock(className, text, message = "", username = "", usernameColor = "#FFFFFF") {
