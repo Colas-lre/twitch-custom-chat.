@@ -278,6 +278,36 @@ function getEventUsernameColor(data, username) {
   return ensureReadableEventUsernameColor(actualTwitchColor);
 }
 
+function appendEventTextWithUsername(container, text, username, usernameColor) {
+  const usernameIndex = username ? text.lastIndexOf(username) : -1;
+
+  if (usernameIndex === -1) {
+    container.textContent = text;
+    return;
+  }
+
+  const prefix = text.slice(0, usernameIndex);
+
+  // Met en évidence le nombre de mois dans le libellé RESUB.
+  const resubMatch = prefix.match(/^(RESUB )(\\d+)( mois : )$/);
+  if (resubMatch) {
+    container.appendChild(document.createTextNode(resubMatch[1]));
+
+    const monthsElement = document.createElement("strong");
+    monthsElement.textContent = resubMatch[2];
+    container.appendChild(monthsElement);
+
+    container.appendChild(document.createTextNode(resubMatch[3]));
+  } else {
+    container.appendChild(document.createTextNode(prefix));
+  }
+
+  const nameElement = document.createElement("span");
+  nameElement.textContent = username;
+  nameElement.style.color = usernameColor;
+  container.appendChild(nameElement);
+}
+
 function addEventBlock(className, text, message = "", username = "", usernameColor = "#FFFFFF") {
   const eventElement = document.createElement("div");
   eventElement.className = "chat-event " + className;
@@ -285,16 +315,7 @@ function addEventBlock(className, text, message = "", username = "", usernameCol
   if (message) {
     const header = document.createElement("div");
     header.className = "chat-event-header";
-
-    if (username && text.startsWith(username)) {
-      const nameElement = document.createElement("span");
-      nameElement.textContent = username;
-      nameElement.style.color = usernameColor;
-      header.appendChild(nameElement);
-      header.appendChild(document.createTextNode(text.slice(username.length)));
-    } else {
-      header.textContent = text;
-    }
+    appendEventTextWithUsername(header, text, username, usernameColor);
 
     const body = document.createElement("div");
     body.className = "chat-event-message";
@@ -302,14 +323,8 @@ function addEventBlock(className, text, message = "", username = "", usernameCol
 
     eventElement.appendChild(header);
     eventElement.appendChild(body);
-  } else if (username && text.startsWith(username)) {
-    const nameElement = document.createElement("span");
-    nameElement.textContent = username;
-    nameElement.style.color = usernameColor;
-    eventElement.appendChild(nameElement);
-    eventElement.appendChild(document.createTextNode(text.slice(username.length)));
   } else {
-    eventElement.textContent = text;
+    appendEventTextWithUsername(eventElement, text, username, usernameColor);
   }
 
   chatContainer.appendChild(eventElement);
@@ -334,7 +349,7 @@ function displayFollow(data) {
   const username = truncateUsername(data.name);
   addEventBlock(
     "chat-event-filled",
-    username + " vient de follow la chaîne !",
+    "FOLLOW : " + username,
     "",
     username,
     getEventUsernameColor(data, data.name)
@@ -350,8 +365,8 @@ function displaySubscription(data) {
   const isResub = months > 1;
 
   const text = isResub
-    ? username + " : vient de resub à la chaîne !! " + months + " mois"
-    : username + " vient de s'abonner à la chaîne !";
+    ? "RESUB " + months + " mois : " + username
+    : "SUB : " + username;
 
   if (message) {
     addEventBlock("chat-event-outlined", text, message, username, getEventUsernameColor(data, data.name));
