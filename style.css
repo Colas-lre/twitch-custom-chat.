@@ -201,3 +201,42 @@ body {
     padding: 18px;
     color: #ffffff;
 }
+
+
+/* =========================================
+   ÉVÉNEMENTS POINTS DE CHAÎNE
+========================================= */
+
+#chat-messages .chat-event-channel-points-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    width: 100%;
+    text-align: left;
+}
+
+#chat-messages .chat-event-channel-points-name {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+}
+
+#chat-messages .chat-event-channel-points-cost {
+    flex: 0 0 auto;
+    margin-left: auto;
+    white-space: nowrap;
+    text-align: right;
+}
+
+#chat-messages .chat-event-outlined .chat-event-channel-points-header {
+    padding: 18px;
+    background: #ffffff;
+    color: #000000;
+}
+
+#chat-messages .chat-event-filled .chat-event-channel-points-header {
+    padding: 0;
+    background: transparent;
+    color: inherit;
+}
