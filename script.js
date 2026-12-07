@@ -326,6 +326,12 @@ window.addEventListener("onEventReceived", function(obj) {
   const listener = obj.detail.listener;
   const event = obj.detail.event;
 
+  // DIAGNOSTIC TEMPORAIRE : afficher les événements reçus par StreamElements
+  console.log("[CHAT DEBUG] Événement reçu :", {
+    listener: listener,
+    event: event
+  });
+
   if (
     listener === "event" &&
     event &&
