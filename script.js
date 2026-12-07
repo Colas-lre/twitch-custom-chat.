@@ -288,19 +288,8 @@ function appendEventTextWithUsername(container, text, username, usernameColor) {
 
   const prefix = text.slice(0, usernameIndex);
 
-  // Met en évidence le nombre de mois dans le libellé RESUB.
-  const resubMatch = prefix.match(/^(RESUB )(\d+)( mois : )$/);
-  if (resubMatch) {
-    container.appendChild(document.createTextNode(resubMatch[1]));
-
-    const monthsElement = document.createElement("strong");
-    monthsElement.textContent = resubMatch[2];
-    container.appendChild(monthsElement);
-
-    container.appendChild(document.createTextNode(resubMatch[3]));
-  } else {
-    container.appendChild(document.createTextNode(prefix));
-  }
+  // Le préfixe, y compris le nombre de mois des RESUB, garde le style normal.
+  container.appendChild(document.createTextNode(prefix));
 
   const nameElement = document.createElement("span");
   nameElement.textContent = username;
