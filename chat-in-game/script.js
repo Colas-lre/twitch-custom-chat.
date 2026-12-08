@@ -292,20 +292,31 @@ function displayGiftSubscription(data) {
 }
 
 function displaySubscription(data, forceResub = false) {
-  const username = getEventUsername(data || {});
+  data = data || {};
+  const username = getEventUsername(data);
   const months = getEventCount(data, [
     "months", "streakMonths", "streak_months",
-    "cumulativeMonths", "cumulative_months", "totalMonths"
+    "cumulativeMonths", "cumulative_months", "totalMonths", "amount"
   ], 1);
-  const isResub = forceResub || Boolean(data.isResub || data.is_resub) ||
-    months > 1;
+  const plan = String(data.subPlan || data.sub_plan || data.plan || data.tier || "").toLowerCase();
+  const isPrime = plan.includes("prime");
+  const isResub = !isPrime && (
+    forceResub ||
+    Boolean(data.isResub || data.is_resub) ||
+    months > 1
+  );
   const message = String(data.message || "").trim();
 
-  if (!shouldDisplayEvent("subscription", data, [months, message, isResub])) return;
+  if (!shouldDisplayEvent("subscription", data, [plan, months, message, isResub])) return;
 
-  const announcement = isResub
-    ? " vient de se resub · " + months + " mois"
-    : " vient de se sub";
+  let announcement;
+  if (isPrime) {
+    announcement = " vient de se sub prime";
+  } else if (isResub) {
+    announcement = " vient de se resub · " + months + " mois";
+  } else {
+    announcement = " vient de se sub";
+  }
 
   createEventBlock(SUB_ICON, announcement, username, message);
 }
@@ -397,7 +408,7 @@ function handleTwitchEvent(listener, event) {
   const data = event.data || event;
 
   const eventName = (normalizedListener + " " + eventType)
-    .replace(/[_\\s]/g, "-");
+    .replace(/[_\s]+/g, "-");
 
   if (eventName.includes("channelpointsredemption") ||
       eventName.includes("channel-points-redemption") ||
@@ -451,7 +462,8 @@ function handleTwitchEvent(listener, event) {
   if (
     eventName.includes("subscription") ||
     eventName.includes("subscriber") ||
-    eventName.includes("sub-latest")
+    eventName.includes("sub-latest") ||
+    eventName.includes("sub")
   ) {
     displaySubscription(data, false);
     return true;
