@@ -326,13 +326,12 @@ function displayChannelPointsRedemption(data) {
   nameElement.textContent = username;
 
   textElement.appendChild(nameElement);
-  textElement.appendChild(document.createTextNode(" a utilisé " + rewardName));
-
-  if (hasPoints) {
-    textElement.appendChild(
-      document.createTextNode(" · " + points.toLocaleString("fr-FR") + " points")
-    );
-  }
+  textElement.appendChild(
+    document.createTextNode(
+      " : " + rewardName + " - " +
+      (hasPoints ? points.toLocaleString("fr-FR") + " points" : "prix inconnu")
+    )
+  );
 
   eventElement.appendChild(textElement);
 
