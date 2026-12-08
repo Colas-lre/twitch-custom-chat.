@@ -176,15 +176,15 @@ body {
 }
 
 #chat-messages > .chat-event-filled {
-    padding: 18px;
-    border: 3px solid #ffffff;
+    padding: 4px 10px;
+    border: 2px solid #ffffff;
     background: #ffffff;
     color: #000000;
 }
 
 #chat-messages > .chat-event-outlined {
     padding: 0;
-    border: 3px solid #ffffff;
+    border: 2px solid #ffffff;
     background: transparent;
     color: #ffffff;
 }
@@ -193,21 +193,21 @@ body {
 #chat-messages .chat-event-title {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 8px;
     width: 100%;
 }
 
 #chat-messages .chat-event-header {
-    padding: 18px;
+    padding: 4px 10px;
     background: #ffffff;
     color: #000000;
 }
 
 #chat-messages .chat-event-icon {
     display: block;
-    flex: 0 0 30px;
-    width: 30px;
-    height: 32px;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 22px;
     object-fit: contain;
 }
 
