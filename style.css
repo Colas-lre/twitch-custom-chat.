@@ -187,14 +187,6 @@ body {
     color: #ffffff;
 }
 
-/* Légèrement moins gras pour les annonces d'abonnement. */
-#chat-messages > .chat-event-sub-prime .chat-event-text,
-#chat-messages > .chat-event-sub-prime .chat-event-text span,
-#chat-messages > .chat-event-sub-gold .chat-event-text,
-#chat-messages > .chat-event-sub-gold .chat-event-text span {
-    font-weight: 400;
-}
-
 /* Couleurs et Glow discrets appliqués au texte et à l'icône des abonnements. */
 #chat-messages > .chat-event-sub-prime .chat-event-text,
 #chat-messages > .chat-event-sub-prime .chat-event-text span {
