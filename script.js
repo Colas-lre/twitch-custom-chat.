@@ -316,9 +316,10 @@ function getEventUsernameColor(data, username) {
 function appendEventTextWithUsername(container, text, username, usernameColor) {
   const usernameIndex = username ? text.lastIndexOf(username) : -1;
 
+  const textElement = document.createElement("span");
+  textElement.className = "chat-event-text";
+
   if (usernameIndex === -1) {
-    const textElement = document.createElement("span");
-    textElement.className = "chat-event-text";
     textElement.textContent = text;
     container.appendChild(textElement);
     return;
@@ -327,17 +328,27 @@ function appendEventTextWithUsername(container, text, username, usernameColor) {
   const prefix = text.slice(0, usernameIndex);
   const suffix = text.slice(usernameIndex + username.length);
 
-  // Le pseudo et le reste de l'annonce sont réunis dans un seul bloc de texte.
-  const textElement = document.createElement("span");
-  textElement.className = "chat-event-text";
-  textElement.appendChild(document.createTextNode(prefix));
+  // Le pseudo est la seule partie compressible : le texte de l'annonce reste visible.
+  if (prefix) {
+    const prefixElement = document.createElement("span");
+    prefixElement.className = "chat-event-prefix";
+    prefixElement.textContent = prefix;
+    textElement.appendChild(prefixElement);
+  }
 
   const nameElement = document.createElement("span");
+  nameElement.className = "chat-event-username";
   nameElement.textContent = username;
   nameElement.style.color = usernameColor;
   textElement.appendChild(nameElement);
 
-  textElement.appendChild(document.createTextNode(suffix));
+  if (suffix) {
+    const suffixElement = document.createElement("span");
+    suffixElement.className = "chat-event-suffix";
+    suffixElement.textContent = suffix;
+    textElement.appendChild(suffixElement);
+  }
+
   container.appendChild(textElement);
 }
 
