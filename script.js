@@ -362,9 +362,34 @@ function displayFollow(data) {
   );
 }
 
+function getSubscriptionGlowClass(data) {
+  // StreamElements peut exposer l'abonnement Prime sous différentes formes
+  // selon le type d'événement et la source Twitch.
+  const possiblePlans = [
+    data.subPlan,
+    data.sub_plan,
+    data.plan,
+    data.tier,
+    data.subscriptionPlan,
+    data.subscription_plan
+  ];
+
+  const isPrime = Boolean(
+    data.isPrime ||
+    data.is_prime ||
+    data.prime ||
+    possiblePlans.some(plan =>
+      String(plan || "").trim().toLowerCase() === "prime"
+    )
+  );
+
+  return isPrime ? "chat-event-sub-prime" : "chat-event-sub-gold";
+}
+
 function displaySubscription(data) {
   if (!data) return;
 
+  const subscriptionGlowClass = getSubscriptionGlowClass(data);
   const username = truncateUsername(getEventDisplayName(data));
   const months = Math.max(1, Number(data.amount) || 1);
   const message = String(data.message || "").trim();
@@ -377,9 +402,9 @@ function displaySubscription(data) {
   const iconPath = "https://colas-lre.github.io/twitch-custom-chat./assets/icon-sub.svg";
 
   if (message) {
-    addEventBlock("chat-event-outlined", text, message, username, "#000000", iconPath);
+    addEventBlock("chat-event-outlined " + subscriptionGlowClass, text, message, username, "#000000", iconPath);
   } else {
-    addEventBlock("chat-event-filled", text, "", username, "#000000", iconPath);
+    addEventBlock("chat-event-filled " + subscriptionGlowClass, text, "", username, "#000000", iconPath);
   }
 }
 
