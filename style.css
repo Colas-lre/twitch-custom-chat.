@@ -215,6 +215,11 @@ body {
     white-space: nowrap;
 }
 
+/* Espace normal entre le pseudo et le texte de l'annonce (éléments flex séparés). */
+#chat-messages .chat-event-suffix {
+    margin-left: 0.25em;
+}
+
 #chat-messages .chat-event-username {
     display: block;
     flex: 0 1 auto;
