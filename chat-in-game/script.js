@@ -154,6 +154,13 @@ function displayMessage(data) {
   contentElement.appendChild(textElement);
   messageElement.appendChild(contentElement);
 
+  // Ajouter un léger espace vertical uniquement si le message passe sous le pseudo.
+  requestAnimationFrame(() => {
+    if (textElement.offsetTop > usernameElement.offsetTop) {
+      contentElement.classList.add("is-wrapped");
+    }
+  });
+
   chatContainer.appendChild(messageElement);
 
   // Enregistrement pour permettre les suppressions individuelles.
