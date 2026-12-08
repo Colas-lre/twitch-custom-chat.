@@ -279,7 +279,26 @@ function appendEventTextWithUsername(container, text, username, usernameColor) {
 
   container.appendChild(textElement);
 
-  // Réserve la largeur nécessaire au texte fixe, puis tronque uniquement le pseudo.
+}
+
+// Calcule la largeur du pseudo une fois le bandeau ajouté au chat.
+// Avant son insertion, clientWidth vaut 0 et rendait le pseudo invisible.
+function fitEventUsernameWidth(textElement) {
+  if (!textElement) return;
+
+  const nameElement = textElement.querySelector(".chat-event-username");
+  if (!nameElement) return;
+
+  const prefix = nameElement.previousSibling &&
+    nameElement.previousSibling.nodeType === Node.TEXT_NODE
+      ? nameElement.previousSibling.textContent
+      : "";
+
+  const suffix = nameElement.nextSibling &&
+    nameElement.nextSibling.nodeType === Node.TEXT_NODE
+      ? nameElement.nextSibling.textContent
+      : "";
+
   const availableWidth = textElement.clientWidth;
   const style = window.getComputedStyle(textElement);
   const canvas = document.createElement("canvas");
@@ -320,6 +339,9 @@ function addEventBlock(className, text, message = "", username = "", usernameCol
   }
 
   chatContainer.appendChild(eventElement);
+
+  // L'élément est maintenant dans la page : sa largeur réelle est mesurable.
+  fitEventUsernameWidth(header.querySelector(".chat-event-text"));
 
   enforceMessageLimit();
 
