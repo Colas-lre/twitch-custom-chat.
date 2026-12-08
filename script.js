@@ -317,22 +317,28 @@ function appendEventTextWithUsername(container, text, username, usernameColor) {
   const usernameIndex = username ? text.lastIndexOf(username) : -1;
 
   if (usernameIndex === -1) {
-    container.textContent = text;
+    const textElement = document.createElement("span");
+    textElement.className = "chat-event-text";
+    textElement.textContent = text;
+    container.appendChild(textElement);
     return;
   }
 
   const prefix = text.slice(0, usernameIndex);
   const suffix = text.slice(usernameIndex + username.length);
 
-  // Le texte avant et après le pseudo reste affiché normalement.
-  container.appendChild(document.createTextNode(prefix));
+  // Le pseudo et le reste de l'annonce sont réunis dans un seul bloc de texte.
+  const textElement = document.createElement("span");
+  textElement.className = "chat-event-text";
+  textElement.appendChild(document.createTextNode(prefix));
 
   const nameElement = document.createElement("span");
   nameElement.textContent = username;
   nameElement.style.color = usernameColor;
-  container.appendChild(nameElement);
+  textElement.appendChild(nameElement);
 
-  container.appendChild(document.createTextNode(suffix));
+  textElement.appendChild(document.createTextNode(suffix));
+  container.appendChild(textElement);
 }
 
 function addEventBlock(className, text, message = "", username = "", usernameColor = "#FFFFFF", iconPath = "") {
@@ -400,7 +406,7 @@ function displaySubscription(data) {
   const isResub = months > 1;
 
   const text = username + (isResub
-    ? " vient de se resub"
+    ? " vient de se resub ⠂" + months + " mois"
     : " vient de se sub");
 
   const iconPath = "https://colas-lre.github.io/twitch-custom-chat./assets/icon-sub.svg";
