@@ -320,43 +320,15 @@ function addEventBlock(className, text, message = "", username = "", usernameCol
   header.className = message ? "chat-event-header" : "chat-event-title";
 
   if (iconPath) {
-    const icon = document.createElement("span");
+    const icon = document.createElement("img");
     icon.className = "chat-event-icon";
+    icon.src = iconPath;
+    icon.alt = "";
     icon.setAttribute("aria-hidden", "true");
-
-    const iconColor = eventElement.classList.contains("chat-event-sub-prime")
-      ? "#00a9e3"
-      : eventElement.classList.contains("chat-event-sub-gold")
-        ? "#ffc200"
-        : "#000000";
-
-    icon.style.setProperty("--chat-event-icon-color", iconColor);
-    icon.style.setProperty("--chat-event-icon-url", 'url("' + iconPath + '")');
     header.appendChild(icon);
   }
 
   appendEventTextWithUsername(header, text, username, usernameColor);
-
-  // Force la couleur des abonnements directement sur les éléments concernés.
-  // Cela évite qu'une règle générale de l'overlay ou un style StreamElements
-  // réimpose le noir sur le texte et le pseudo.
-  const subscriptionColor = eventElement.classList.contains("chat-event-sub-prime")
-    ? "#00a9e3"
-    : eventElement.classList.contains("chat-event-sub-gold")
-      ? "#ffc200"
-      : "";
-
-  if (subscriptionColor) {
-    const eventText = header.querySelector(".chat-event-text");
-    if (eventText) {
-      eventText.style.setProperty("color", subscriptionColor, "important");
-      const eventUsername = eventText.querySelector(".chat-event-username");
-      if (eventUsername) {
-        eventUsername.style.setProperty("color", subscriptionColor, "important");
-      }
-    }
-  }
-
   eventElement.appendChild(header);
 
   if (message) {
@@ -390,34 +362,9 @@ function displayFollow(data) {
   );
 }
 
-function getSubscriptionGlowClass(data) {
-  // StreamElements peut exposer l'abonnement Prime sous différentes formes
-  // selon le type d'événement et la source Twitch.
-  const possiblePlans = [
-    data.subPlan,
-    data.sub_plan,
-    data.plan,
-    data.tier,
-    data.subscriptionPlan,
-    data.subscription_plan
-  ];
-
-  const isPrime = Boolean(
-    data.isPrime ||
-    data.is_prime ||
-    data.prime ||
-    possiblePlans.some(plan =>
-      String(plan || "").trim().toLowerCase() === "prime"
-    )
-  );
-
-  return isPrime ? "chat-event-sub-prime" : "chat-event-sub-gold";
-}
-
 function displaySubscription(data) {
   if (!data) return;
 
-  const subscriptionGlowClass = getSubscriptionGlowClass(data);
   const username = truncateUsername(getEventDisplayName(data));
   const months = Math.max(1, Number(data.amount) || 1);
   const message = String(data.message || "").trim();
@@ -430,9 +377,9 @@ function displaySubscription(data) {
   const iconPath = "https://colas-lre.github.io/twitch-custom-chat./assets/icon-sub.svg";
 
   if (message) {
-    addEventBlock("chat-event-outlined " + subscriptionGlowClass, text, message, username, "#000000", iconPath);
+    addEventBlock("chat-event-outlined", text, message, username, "#000000", iconPath);
   } else {
-    addEventBlock("chat-event-filled " + subscriptionGlowClass, text, "", username, "#000000", iconPath);
+    addEventBlock("chat-event-filled", text, "", username, "#000000", iconPath);
   }
 }
 
