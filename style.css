@@ -238,6 +238,13 @@ body {
     object-fit: contain;
 }
 
+/* Les pseudos et textes des bandeaux restent toujours noirs. */
+#chat-messages .chat-event-header span,
+#chat-messages .chat-event-title span,
+#chat-messages .chat-event-channel-points-header span {
+    color: #000000 !important;
+}
+
 #chat-messages .chat-event-message {
     width: 100%;
     padding: 18px;
