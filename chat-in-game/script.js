@@ -169,6 +169,175 @@ function displayMessage(data) {
 }
 
 /* =========================================
+   AFFICHAGE DES ÉVÉNEMENTS TWITCH
+========================================= */
+
+const FOLLOW_ICON = "https://colas-lre.github.io/twitch-custom-chat./assets/icon-follow.svg";
+const SUB_ICON = "https://colas-lre.github.io/twitch-custom-chat./assets/icon-sub.svg";
+
+function getEventUsername(data) {
+  return String(
+    data.displayName ||
+    data.display_name ||
+    data.username ||
+    data.name ||
+    data.nick ||
+    "Utilisateur"
+  );
+}
+
+function createEventBlock(iconUrl, announcement, username, optionalMessage = "") {
+  const eventElement = document.createElement("div");
+  eventElement.className = "chat-event";
+
+  if (iconUrl) {
+    const icon = document.createElement("img");
+    icon.className = "chat-event-icon";
+    icon.src = iconUrl;
+    icon.alt = "";
+    icon.setAttribute("aria-hidden", "true");
+    eventElement.appendChild(icon);
+  }
+
+  const textElement = document.createElement("span");
+  textElement.className = "chat-event-text";
+
+  const nameElement = document.createElement("span");
+  nameElement.className = "chat-event-username";
+  nameElement.textContent = username;
+
+  textElement.appendChild(nameElement);
+  textElement.appendChild(document.createTextNode(announcement));
+  eventElement.appendChild(textElement);
+
+  if (optionalMessage) {
+    const messageElement = document.createElement("span");
+    messageElement.className = "chat-event-message";
+    messageElement.textContent = optionalMessage;
+    eventElement.appendChild(messageElement);
+  }
+
+  chatContainer.appendChild(eventElement);
+  enforceMessageLimit();
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function displayFollow(data) {
+  const username = getEventUsername(data || {});
+  createEventBlock(FOLLOW_ICON, " vient de se follow", username);
+}
+
+function displaySubscription(data) {
+  const username = getEventUsername(data || {});
+  const amount = Math.max(1, Number(data.amount || data.months || data.streakMonths) || 1);
+  const plan = String(data.subPlan || data.plan || data.tier || "").toLowerCase();
+  const isPrime = plan.includes("prime");
+  const isResub = amount > 1 || Boolean(data.isResub);
+
+  let announcement;
+
+  if (isPrime) {
+    announcement = " vient de se sub prime";
+  } else if (isResub) {
+    announcement = " vient de se resub · " + amount + " mois";
+  } else {
+    announcement = " vient de se sub";
+  }
+
+  createEventBlock(
+    SUB_ICON,
+    announcement,
+    username,
+    String(data.message || "").trim()
+  );
+}
+
+function displayChannelPointsRedemption(data) {
+  const username = getEventUsername(data || {});
+  const rewardName = String(data.redemption || data.reward || data.rewardName || "Récompense");
+  const points = Number(data.amount || data.cost || data.rewardCost);
+  const hasPoints = Number.isFinite(points) && points > 0;
+  const message = String(data.message || "").trim();
+
+  const eventElement = document.createElement("div");
+  eventElement.className = "chat-event";
+
+  const rewardIcon = data.rewardImage || data.image || data.imageUrl;
+  if (rewardIcon) {
+    const icon = document.createElement("img");
+    icon.className = "chat-event-icon";
+    icon.src = rewardIcon;
+    icon.alt = "";
+    icon.setAttribute("aria-hidden", "true");
+    eventElement.appendChild(icon);
+  }
+
+  const textElement = document.createElement("span");
+  textElement.className = "chat-event-text";
+
+  const nameElement = document.createElement("span");
+  nameElement.className = "chat-event-username";
+  nameElement.textContent = username;
+
+  textElement.appendChild(nameElement);
+  textElement.appendChild(document.createTextNode(" a utilisé " + rewardName));
+
+  if (hasPoints) {
+    textElement.appendChild(
+      document.createTextNode(" · " + points.toLocaleString("fr-FR") + " points")
+    );
+  }
+
+  eventElement.appendChild(textElement);
+
+  if (message) {
+    const messageElement = document.createElement("span");
+    messageElement.className = "chat-event-message";
+    messageElement.textContent = message;
+    eventElement.appendChild(messageElement);
+  }
+
+  chatContainer.appendChild(eventElement);
+  enforceMessageLimit();
+  chatContainer.scrollTop = chatContainer.scrollHeight;
+}
+
+function handleTwitchEvent(listener, event) {
+  if (!event) return false;
+
+  const normalizedListener = String(listener || "").toLowerCase();
+  const eventType = String(event.type || event.eventType || "").toLowerCase();
+  const data = event.data || event;
+
+  const eventName = (normalizedListener + " " + eventType)
+    .replace(/[_\s]/g, "-");
+
+  if (eventName.includes("channelpointsredemption") ||
+      eventName.includes("channel-points-redemption") ||
+      eventName.includes("channel-points")) {
+    displayChannelPointsRedemption(data);
+    return true;
+  }
+
+  if (eventName.includes("follow") || eventName.includes("follower-latest")) {
+    displayFollow(data);
+    return true;
+  }
+
+  if (
+    eventName.includes("subscription") ||
+    eventName.includes("subscriber") ||
+    eventName.includes("resub") ||
+    eventName.includes("sub-latest")
+  ) {
+    displaySubscription(data);
+    return true;
+  }
+
+  return false;
+}
+
+/* =========================================
    SUPPRESSION D'UN MESSAGE
 ========================================= */
 
@@ -211,6 +380,8 @@ window.addEventListener("onEventReceived", function(obj) {
     displayMessage(event.data);
     return;
   }
+
+  if (handleTwitchEvent(listener, event)) return;
 
   if (listener === "delete-message") {
     const messageId = event.msgId || event.messageId || event.id;
