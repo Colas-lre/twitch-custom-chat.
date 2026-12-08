@@ -201,32 +201,20 @@ body {
 }
 
 #chat-messages .chat-event-text {
-    display: flex;
-    align-items: center;
+    display: block;
     flex: 1 1 auto;
     min-width: 0;
     white-space: nowrap;
     overflow: hidden;
 }
 
-#chat-messages .chat-event-prefix,
-#chat-messages .chat-event-suffix {
-    flex: 0 0 auto;
-    white-space: nowrap;
-}
-
-/* Espace normal entre le pseudo et le texte de l'annonce (éléments flex séparés). */
-#chat-messages .chat-event-suffix {
-    margin-left: 0.25em;
-}
-
 #chat-messages .chat-event-username {
-    display: block;
-    flex: 0 1 auto;
+    display: inline-block;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    vertical-align: bottom;
 }
 
 #chat-messages .chat-event-header {
