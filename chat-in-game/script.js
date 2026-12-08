@@ -268,6 +268,27 @@ function displayFollow(data) {
   createEventBlock(FOLLOW_ICON, " vient de se follow", username);
 }
 
+function displayGiftSubscription(data) {
+  const username = getEventUsername(data || {});
+  const rawCount =
+    data.amount ||
+    data.quantity ||
+    data.giftCount ||
+    data.gift_count ||
+    data.total ||
+    data.count ||
+    1;
+  const count = Math.max(1, Number(rawCount) || 1);
+
+  if (!shouldDisplayEvent("gift-subscription", data, [count])) return;
+
+  createEventBlock(
+    SUB_ICON,
+    " vient d'offrir " + count + " subs !!",
+    username
+  );
+}
+
 function displaySubscription(data) {
   const username = getEventUsername(data || {});
   const amount = Math.max(1, Number(data.amount || data.months || data.streakMonths) || 1);
@@ -366,6 +387,26 @@ function handleTwitchEvent(listener, event) {
 
   if (eventName.includes("follow") || eventName.includes("follower-latest")) {
     displayFollow(data);
+    return true;
+  }
+
+  const giftFlag = [
+    data.gifted,
+    data.isGift,
+    data.gift,
+    data.communityGift,
+    data.isCommunityGift,
+    data.giftedSub
+  ].some(value => value === true || value === 1 || String(value).toLowerCase() === "true");
+
+  if (
+    eventName.includes("sub-gift") ||
+    eventName.includes("subscription-gift") ||
+    eventName.includes("community-gift") ||
+    eventName.includes("gifted-sub") ||
+    giftFlag
+  ) {
+    displayGiftSubscription(data);
     return true;
   }
 
