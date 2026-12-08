@@ -348,8 +348,39 @@ function addEventBlock(className, text, message = "", username = "", usernameCol
   chatContainer.scrollTop = chatContainer.scrollHeight;
 }
 
+// StreamElements peut envoyer un même événement via le listener générique
+// "event" ET via son listener spécifique. On ne conserve qu'un affichage.
+const recentEventAlerts = new Map();
+
+function isDuplicateEventAlert(type, data) {
+  const identity = String(
+    data.providerId ||
+    data.displayName ||
+    data.display_name ||
+    data.username ||
+    data.name ||
+    "unknown"
+  ).trim().toLocaleLowerCase();
+
+  const key = [
+    type,
+    identity,
+    String(data.amount || ""),
+    String(data.message || "").trim()
+  ].join("::");
+
+  if (recentEventAlerts.has(key)) return true;
+
+  const timeoutId = setTimeout(() => {
+    recentEventAlerts.delete(key);
+  }, 3000);
+
+  recentEventAlerts.set(key, timeoutId);
+  return false;
+}
+
 function displayFollow(data) {
-  if (!data) return;
+  if (!data || isDuplicateEventAlert("follow", data)) return;
 
   const username = truncateUsername(getEventDisplayName(data));
   addEventBlock(
@@ -363,7 +394,7 @@ function displayFollow(data) {
 }
 
 function displaySubscription(data) {
-  if (!data) return;
+  if (!data || isDuplicateEventAlert("subscription", data)) return;
 
   const username = truncateUsername(getEventDisplayName(data));
   const months = Math.max(1, Number(data.amount) || 1);
