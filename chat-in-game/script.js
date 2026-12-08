@@ -222,8 +222,49 @@ function createEventBlock(iconUrl, announcement, username, optionalMessage = "")
   chatContainer.scrollTop = chatContainer.scrollHeight;
 }
 
+// StreamElements peut transmettre le même événement via plusieurs listeners.
+// On filtre les doublons rapprochés sans bloquer les événements ultérieurs.
+const recentEventKeys = new Map();
+const EVENT_DEDUPE_WINDOW = 5000;
+
+function shouldDisplayEvent(type, data, details = []) {
+  const eventData = data || {};
+  const explicitId =
+    eventData.eventId ||
+    eventData.event_id ||
+    eventData.redemptionId ||
+    eventData.redemption_id ||
+    eventData.transactionId ||
+    eventData.transaction_id ||
+    eventData.id;
+
+  const key = explicitId
+    ? type + ":id:" + String(explicitId)
+    : type + ":data:" + JSON.stringify([
+        getEventUsername(eventData).trim().toLowerCase(),
+        ...details.map(value => String(value || "").trim().toLowerCase())
+      ]);
+
+  const now = Date.now();
+
+  for (const [storedKey, timestamp] of recentEventKeys) {
+    if (now - timestamp > EVENT_DEDUPE_WINDOW) {
+      recentEventKeys.delete(storedKey);
+    }
+  }
+
+  const previousTime = recentEventKeys.get(key);
+  if (previousTime && now - previousTime <= EVENT_DEDUPE_WINDOW) {
+    return false;
+  }
+
+  recentEventKeys.set(key, now);
+  return true;
+}
+
 function displayFollow(data) {
   const username = getEventUsername(data || {});
+  if (!shouldDisplayEvent("follow", data, [])) return;
   createEventBlock(FOLLOW_ICON, " vient de se follow", username);
 }
 
@@ -233,6 +274,9 @@ function displaySubscription(data) {
   const plan = String(data.subPlan || data.plan || data.tier || "").toLowerCase();
   const isPrime = plan.includes("prime");
   const isResub = amount > 1 || Boolean(data.isResub);
+
+  const message = String(data.message || "").trim();
+  if (!shouldDisplayEvent("subscription", data, [plan, amount, message])) return;
 
   let announcement;
 
@@ -248,7 +292,7 @@ function displaySubscription(data) {
     SUB_ICON,
     announcement,
     username,
-    String(data.message || "").trim()
+    message
   );
 }
 
@@ -258,6 +302,8 @@ function displayChannelPointsRedemption(data) {
   const points = Number(data.amount || data.cost || data.rewardCost);
   const hasPoints = Number.isFinite(points) && points > 0;
   const message = String(data.message || "").trim();
+
+  if (!shouldDisplayEvent("channel-points", data, [rewardName, points, message])) return;
 
   const eventElement = document.createElement("div");
   eventElement.className = "chat-event";
