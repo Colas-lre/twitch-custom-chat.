@@ -193,7 +193,7 @@ body {
 #chat-messages .chat-event-title {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 14px;
     width: 100%;
 }
 
