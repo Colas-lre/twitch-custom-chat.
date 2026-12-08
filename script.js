@@ -263,6 +263,12 @@ function displayMessage(data) {
    AFFICHAGE DES ÉVÉNEMENTS TWITCH
 ========================================= */
 
+function getEventDisplayName(data) {
+  // Préfère le nom d'affichage Twitch (casse choisie par le viewer)
+  // au login, généralement fourni en minuscules.
+  return data && (data.displayName || data.display_name || data.username || data.name) || "Utilisateur";
+}
+
 function truncateUsername(username) {
   const name = String(username || "Utilisateur");
   return name.length > 14 ? name.slice(0, 14) + "..." : name;
@@ -397,7 +403,7 @@ function addEventBlock(className, text, message = "", username = "", usernameCol
 function displayFollow(data) {
   if (!data) return;
 
-  const username = truncateUsername(data.name);
+  const username = truncateUsername(getEventDisplayName(data));
   addEventBlock(
     "chat-event-filled",
     username + " vient de se follow",
@@ -411,7 +417,7 @@ function displayFollow(data) {
 function displaySubscription(data) {
   if (!data) return;
 
-  const username = truncateUsername(data.name);
+  const username = truncateUsername(getEventDisplayName(data));
   const months = Math.max(1, Number(data.amount) || 1);
   const message = String(data.message || "").trim();
   const isResub = months > 1;
