@@ -41,7 +41,11 @@ body {
     justify-content: flex-end;
     align-items: stretch;
 
+    /* La zone du chat conserve toujours toute sa hauteur disponible. */
+    flex: 1 1 auto;
+    min-height: 0;
     width: 100%;
+
     gap: 12px;
     padding: 0;
 
