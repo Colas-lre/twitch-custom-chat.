@@ -329,6 +329,27 @@ function addEventBlock(className, text, message = "", username = "", usernameCol
   }
 
   appendEventTextWithUsername(header, text, username, usernameColor);
+
+  // Force la couleur des abonnements directement sur les éléments concernés.
+  // Cela évite qu'une règle générale de l'overlay ou un style StreamElements
+  // réimpose le noir sur le texte et le pseudo.
+  const subscriptionColor = eventElement.classList.contains("chat-event-sub-prime")
+    ? "#00a9e3"
+    : eventElement.classList.contains("chat-event-sub-gold")
+      ? "#ffc200"
+      : "";
+
+  if (subscriptionColor) {
+    const eventText = header.querySelector(".chat-event-text");
+    if (eventText) {
+      eventText.style.setProperty("color", subscriptionColor, "important");
+      const eventUsername = eventText.querySelector(".chat-event-username");
+      if (eventUsername) {
+        eventUsername.style.setProperty("color", subscriptionColor, "important");
+      }
+    }
+  }
+
   eventElement.appendChild(header);
 
   if (message) {
