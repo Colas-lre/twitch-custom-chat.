@@ -148,7 +148,6 @@ function displayMessage(data) {
 
   const textElement = document.createElement("span");
   textElement.className = "message";
-  textElement.appendChild(document.createTextNode(" "));
   addEmotes(textElement, message, data.emotes);
 
   contentElement.appendChild(usernameElement);
