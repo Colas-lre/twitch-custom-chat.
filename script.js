@@ -334,13 +334,8 @@ function appendEventTextWithUsername(container, text, username, usernameColor) {
   const prefix = text.slice(0, usernameIndex);
   const suffix = text.slice(usernameIndex + username.length);
 
-  // Le pseudo est la seule partie compressible : le texte de l'annonce reste visible.
-  if (prefix) {
-    const prefixElement = document.createElement("span");
-    prefixElement.className = "chat-event-prefix";
-    prefixElement.textContent = prefix;
-    textElement.appendChild(prefixElement);
-  }
+  // Le pseudo et l'annonce partagent un seul flux de texte.
+  if (prefix) textElement.appendChild(document.createTextNode(prefix));
 
   const nameElement = document.createElement("span");
   nameElement.className = "chat-event-username";
@@ -348,16 +343,25 @@ function appendEventTextWithUsername(container, text, username, usernameColor) {
   nameElement.style.color = usernameColor;
   textElement.appendChild(nameElement);
 
-  if (suffix) {
-    const suffixElement = document.createElement("span");
-    suffixElement.className = "chat-event-suffix";
-    suffixElement.textContent = suffix;
-    textElement.appendChild(suffixElement);
-  }
+  // Le suffixe conserve son véritable espace initial après le pseudo.
+  if (suffix) textElement.appendChild(document.createTextNode(suffix));
 
   container.appendChild(textElement);
-}
 
+  // Réserve la largeur nécessaire au texte fixe, puis tronque uniquement le pseudo.
+  const availableWidth = textElement.clientWidth;
+  const style = window.getComputedStyle(textElement);
+  const canvas = document.createElement("canvas");
+  const context = canvas.getContext("2d");
+  context.font = style.font;
+
+  const fixedTextWidth =
+    context.measureText(prefix).width +
+    context.measureText(suffix).width;
+
+  const usernameWidth = Math.max(0, availableWidth - fixedTextWidth - 1);
+  nameElement.style.maxWidth = usernameWidth + "px";
+}
 function addEventBlock(className, text, message = "", username = "", usernameColor = "#FFFFFF", iconPath = "") {
   const eventElement = document.createElement("div");
   eventElement.className = "chat-event " + className;
