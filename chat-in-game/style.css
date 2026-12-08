@@ -65,10 +65,13 @@ body {
     overflow-wrap: anywhere;
 }
 
-/* PSEUDO ET MESSAGE SUR UN SEUL FLUX DE TEXTE */
+/* PSEUDO À GAUCHE, MESSAGE À SA DROITE */
 
 #chat-messages .message-content {
-    display: block;
+    display: flex;
+    flex-direction: row;
+    align-items: baseline;
+    gap: 8px;
     width: auto;
     max-width: 100%;
     min-width: 0;
@@ -79,14 +82,12 @@ body {
     line-height: 1.25;
     color: #ffffff;
     text-align: left;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-    word-break: normal;
 }
 
 #chat-messages .name {
     display: inline;
-    margin: 0 8px 0 0;
+    flex: 0 0 auto;
+    margin: 0;
     padding: 0;
     font-family: 'Kanit', sans-serif;
     font-size: inherit;
@@ -95,7 +96,9 @@ body {
 }
 
 #chat-messages .message {
-    display: inline;
+    display: block;
+    flex: 1 1 auto;
+    min-width: 0;
     margin: 0;
     padding: 0;
     font-family: 'Kanit', sans-serif;
