@@ -123,6 +123,7 @@ body {
 
 #chat-messages > .chat-event {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 10px;
     flex: 0 0 auto;
