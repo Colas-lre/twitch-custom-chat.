@@ -3,19 +3,27 @@ const chatContainer = document.getElementById("chat-messages");
 const MAX_MESSAGES = 50;
 const messageRegistry = new Map();
 
-// Mémorise les couleurs Twitch observées dans les messages du chat.
-const userColorRegistry = new Map();
+const KNOWN_BOTS = new Set([
+  "nightbot",
+  "streamelements",
+  "moobot",
+  "fossabot",
+  "wizebot",
+  "streamlabs",
+  "soundalerts",
+  "sery_bot",
+  "colaasbot"
+]);
 
-const EVENT_FALLBACK_COLORS = [
-  "#D65A5A",
-  "#3F86D9",
-  "#269B78",
-  "#A06AD6",
-  "#C17A2C",
-  "#C04F91",
-  "#368E9B",
-  "#7777D8"
-];
+function enforceMessageLimit() {
+  while (chatContainer.children.length > MAX_MESSAGES) {
+    const oldestMessage = chatContainer.firstElementChild;
+    const oldId = oldestMessage.dataset.messageId;
+
+    if (oldId) messageRegistry.delete(oldId);
+    chatContainer.removeChild(oldestMessage);
+  }
+}
 
 // Empêche l'affichage en double des messages accompagnant une récompense
 // de points de chaîne, qu'ils arrivent avant ou après l'événement de récompense.
@@ -136,17 +144,6 @@ function displayMessage(data) {
 
   // Masquer les bots connus et les comptes explicitement signalés comme bots.
   const normalizedUsername = String(username).trim().toLowerCase();
-  const knownBots = new Set([
-    "nightbot",
-    "streamelements",
-    "moobot",
-    "fossabot",
-    "wizebot",
-    "streamlabs",
-    "soundalerts",
-    "sery_bot",
-    "colaasbot"
-  ]);
   const tags = data.tags || {};
   const isBot = Boolean(
     data.isBot ||
@@ -154,7 +151,7 @@ function displayMessage(data) {
     data.userType === "bot" ||
     tags.bot ||
     tags["user-type"] === "bot" ||
-    knownBots.has(normalizedUsername)
+    KNOWN_BOTS.has(normalizedUsername)
   );
 
   if (isBot) return;
@@ -176,26 +173,7 @@ function displayMessage(data) {
   const hasTwitchColor = /^#[0-9a-f]{6}$/i.test(data.displayColor || "");
   const color = hasTwitchColor ? data.displayColor : "#FFFFFF";
 
-  // Mémorise la vraie couleur Twitch sous toutes les variantes du pseudo.
-  // Les événements StreamElements utilisent souvent le nom de compte (nick/name),
-  // tandis que les messages classiques fournissent aussi le nom d'affichage.
-  if (hasTwitchColor) {
-    const possibleNames = [
-      username,
-      data.displayName,
-      data.nick,
-      data.name,
-      data.username,
-      data.tags && data.tags["display-name"]
-    ];
 
-    possibleNames.forEach((name) => {
-      const normalizedName = String(name || "").trim().toLowerCase();
-      if (normalizedName) {
-        userColorRegistry.set(normalizedName, data.displayColor);
-      }
-    });
-  }
 
   // Cadre principal
   const messageElement = document.createElement("div");
@@ -244,16 +222,7 @@ function displayMessage(data) {
   }
 
   // Limite du nombre de messages
-  while (chatContainer.children.length > MAX_MESSAGES) {
-    const oldestMessage = chatContainer.firstElementChild;
-    const oldId = oldestMessage.dataset.messageId;
-
-    if (oldId) {
-      messageRegistry.delete(oldId);
-    }
-
-    chatContainer.removeChild(oldestMessage);
-  }
+  enforceMessageLimit();
 
   chatContainer.scrollTop = chatContainer.scrollHeight;
 }
@@ -270,53 +239,7 @@ function getEventDisplayName(data) {
 }
 
 function truncateUsername(username) {
-  const name = String(username || "Utilisateur");
-  return name.length > 14 ? name.slice(0, 14) + "..." : name;
-}
-
-function ensureReadableEventUsernameColor(color) {
-  if (!/^#[0-9a-f]{6}$/i.test(color || "")) return "#000000";
-
-  const red = parseInt(color.slice(1, 3), 16);
-  const green = parseInt(color.slice(3, 5), 16);
-  const blue = parseInt(color.slice(5, 7), 16);
-
-  // Remplace les blancs et gris très clairs par du noir sur les fonds blancs.
-  const brightest = Math.max(red, green, blue);
-  const darkest = Math.min(red, green, blue);
-  const isLightGrayOrWhite = brightest >= 175 && (brightest - darkest) <= 55;
-
-  return isLightGrayOrWhite ? "#000000" : color;
-}
-
-function getEventUsernameColor(data, username) {
-  // Même source que pour les messages classiques : la couleur Twitch displayColor.
-  const eventColor = data && /^#[0-9a-f]{6}$/i.test(data.displayColor || "")
-    ? data.displayColor
-    : null;
-
-  // Selon le type d'événement, StreamElements peut fournir name, username
-  // ou displayName. On essaie toutes les variantes connues du même utilisateur.
-  const possibleNames = [
-    username,
-    data && data.name,
-    data && data.username,
-    data && data.displayName,
-    data && data.nick,
-    data && data.sender
-  ];
-
-  let cachedColor = null;
-  for (const name of possibleNames) {
-    const normalizedName = String(name || "").trim().toLowerCase();
-    if (normalizedName && userColorRegistry.has(normalizedName)) {
-      cachedColor = userColorRegistry.get(normalizedName);
-      break;
-    }
-  }
-
-  const actualTwitchColor = eventColor || cachedColor || "#FFFFFF";
-  return ensureReadableEventUsernameColor(actualTwitchColor);
+  return String(username || "Utilisateur");
 }
 
 function appendEventTextWithUsername(container, text, username, usernameColor) {
@@ -390,16 +313,7 @@ function addEventBlock(className, text, message = "", username = "", usernameCol
 
   chatContainer.appendChild(eventElement);
 
-  while (chatContainer.children.length > MAX_MESSAGES) {
-    const oldestMessage = chatContainer.firstElementChild;
-    const oldId = oldestMessage.dataset.messageId;
-
-    if (oldId) {
-      messageRegistry.delete(oldId);
-    }
-
-    chatContainer.removeChild(oldestMessage);
-  }
+  enforceMessageLimit();
 
   chatContainer.scrollTop = chatContainer.scrollHeight;
 }
@@ -413,7 +327,7 @@ function displayFollow(data) {
     username + " vient de se follow",
     "",
     username,
-    getEventUsernameColor(data, data.name),
+    "#000000",
     "https://colas-lre.github.io/twitch-custom-chat./assets/icon-follow.svg"
   );
 }
@@ -433,9 +347,9 @@ function displaySubscription(data) {
   const iconPath = "https://colas-lre.github.io/twitch-custom-chat./assets/icon-sub.svg";
 
   if (message) {
-    addEventBlock("chat-event-outlined", text, message, username, getEventUsernameColor(data, data.name), iconPath);
+    addEventBlock("chat-event-outlined", text, message, username, "#000000", iconPath);
   } else {
-    addEventBlock("chat-event-filled", text, "", username, getEventUsernameColor(data, data.name), iconPath);
+    addEventBlock("chat-event-filled", text, "", username, "#000000", iconPath);
   }
 }
 
@@ -483,7 +397,7 @@ function displayChannelPointsRedemption(data) {
 
   const nameElement = document.createElement("span");
   nameElement.textContent = username;
-  nameElement.style.color = getEventUsernameColor(data, data.displayName || data.username || data.name);
+  nameElement.style.color = "#000000";
   description.appendChild(nameElement);
   description.appendChild(document.createTextNode(" : " + rewardName));
 
@@ -504,16 +418,7 @@ function displayChannelPointsRedemption(data) {
 
   chatContainer.appendChild(eventElement);
 
-  while (chatContainer.children.length > MAX_MESSAGES) {
-    const oldestMessage = chatContainer.firstElementChild;
-    const oldId = oldestMessage.dataset.messageId;
-
-    if (oldId) {
-      messageRegistry.delete(oldId);
-    }
-
-    chatContainer.removeChild(oldestMessage);
-  }
+  enforceMessageLimit();
 
   chatContainer.scrollTop = chatContainer.scrollHeight;
 }
@@ -558,31 +463,7 @@ window.addEventListener("onEventReceived", function(obj) {
   const listener = obj.detail.listener;
   const event = obj.detail.event;
 
-  // Diagnostic temporaire : inspecte les champs d'identité/couleur transmis
-  // par StreamElements, sans afficher le contenu des messages des utilisateurs.
-  if (["message", "follower-latest", "subscriber-latest", "event"].includes(listener)) {
-    const payload = listener === "message"
-      ? (event && event.data)
-      : listener === "event" && event && event.data
-        ? event.data
-        : event;
 
-    console.log("[Twitch Custom Chat - diagnostic]", {
-      listener,
-      eventKeys: event && typeof event === "object" ? Object.keys(event) : [],
-      payloadKeys: payload && typeof payload === "object" ? Object.keys(payload) : [],
-      name: payload && payload.name,
-      username: payload && payload.username,
-      displayName: payload && payload.displayName,
-      nick: payload && payload.nick,
-      userId: payload && payload.userId,
-      providerId: payload && payload.providerId,
-      displayColor: payload && payload.displayColor,
-      tagsKeys: payload && payload.tags && typeof payload.tags === "object"
-        ? Object.keys(payload.tags)
-        : []
-    });
-  }
 
   if (
     listener === "event" &&
@@ -713,12 +594,6 @@ function initializeChatAnimations() {
     childList: true
   });
 
-  function updatePositions() {
-    previousPositions = getPositions();
-    requestAnimationFrame(updatePositions);
-  }
-
-  requestAnimationFrame(updatePositions);
 }
 
 /* =========================================
