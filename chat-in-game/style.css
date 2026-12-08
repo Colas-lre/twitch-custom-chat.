@@ -41,7 +41,7 @@ body {
     flex: 1 1 auto;
     min-height: 0;
     width: 100%;
-    gap: 7px;
+    gap: 12px;
     padding: 0;
     overflow: hidden;
     background: transparent !important;
@@ -57,10 +57,10 @@ body {
     min-width: 0;
     height: auto;
     min-height: 40px;
-    padding: 6px 18px;
+    padding: 18px;
     border: 1.5px solid #ffffff;
     border-radius: 20px;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(0, 0, 0, 0.75);
     color: #ffffff;
     overflow-wrap: anywhere;
 }
