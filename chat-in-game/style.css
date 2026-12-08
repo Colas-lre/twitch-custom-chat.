@@ -87,12 +87,16 @@ body {
     display: inline-block;
     flex: 0 0 auto;
     white-space: nowrap;
-    margin: 0 17px 0 0;
+    margin: 0 14px 0 0;
     padding: 0;
     font-family: 'Kanit', sans-serif;
     font-size: inherit;
     font-weight: 700;
     color: #ffffff !important;
+}
+
+#chat-messages .message-content.is-wrapped .message {
+    margin-top: 3px;
 }
 
 #chat-messages .message {
