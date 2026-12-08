@@ -40,10 +40,18 @@ function registerChannelPointMessage(username, message) {
   if (!cleanMessage) return;
 
   const key = getChannelPointMessageKey(username, cleanMessage);
-  channelPointMessages.set(key, true);
+
+  // Si la même récompense arrive à nouveau, on renouvelle son délai
+  // sans laisser un ancien timer supprimer prématurément la protection.
+  const previousTimeout = channelPointMessages.get(key);
+  if (previousTimeout) clearTimeout(previousTimeout);
 
   // Nettoyage automatique pour ne pas affecter un message ultérieur.
-  setTimeout(() => channelPointMessages.delete(key), 10000);
+  const timeoutId = setTimeout(() => {
+    channelPointMessages.delete(key);
+  }, 10000);
+
+  channelPointMessages.set(key, timeoutId);
 
   // Si le message natif est déjà apparu, on le retire.
   Array.from(chatContainer.querySelectorAll(".chat-message")).forEach(element => {
