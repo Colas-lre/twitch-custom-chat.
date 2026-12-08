@@ -189,11 +189,26 @@ body {
     color: #ffffff;
 }
 
-#chat-messages .chat-event-header {
+#chat-messages .chat-event-header,
+#chat-messages .chat-event-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
     width: 100%;
+}
+
+#chat-messages .chat-event-header {
     padding: 18px;
     background: #ffffff;
     color: #000000;
+}
+
+#chat-messages .chat-event-icon {
+    display: block;
+    flex: 0 0 30px;
+    width: 30px;
+    height: 32px;
+    object-fit: contain;
 }
 
 #chat-messages .chat-event-message {
