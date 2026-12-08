@@ -115,3 +115,58 @@ body {
     vertical-align: middle;
     object-fit: contain;
 }
+
+
+/* =========================================
+   ÉVÉNEMENTS TWITCH : FOLLOW / SUB / POINTS
+========================================= */
+
+#chat-messages > .chat-event {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 0 0 auto;
+    width: max-content;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 40px;
+    padding: 18px;
+    border: 2px solid #ffffff;
+    border-radius: 20px;
+    background: rgba(0, 0, 0, 0.75);
+    color: #ffffff;
+    font-family: 'Kanit', sans-serif;
+    font-size: 14pt;
+    font-weight: 400;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+}
+
+#chat-messages .chat-event-icon {
+    display: block;
+    flex: 0 0 20px;
+    width: 20px;
+    height: 22px;
+    object-fit: contain;
+}
+
+#chat-messages .chat-event-text {
+    min-width: 0;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+#chat-messages .chat-event-username {
+    color: #ffffff;
+    font-weight: 700;
+}
+
+#chat-messages .chat-event-message {
+    display: block;
+    flex: 0 0 100%;
+    width: 100%;
+    margin-top: 6px;
+    color: #ffffff;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
