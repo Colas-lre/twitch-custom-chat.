@@ -483,12 +483,12 @@ window.addEventListener("onEventReceived", function(obj) {
   }
 
   if (listener === "follower-latest") {
-    displayFollow(event);
+    displayFollow(event && event.data ? event.data : event);
     return;
   }
 
   if (listener === "subscriber-latest") {
-    displaySubscription(event);
+    displaySubscription(event && event.data ? event.data : event);
     return;
   }
 
