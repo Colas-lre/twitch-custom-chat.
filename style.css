@@ -282,7 +282,7 @@ body {
 }
 
 #chat-messages .chat-event-outlined .chat-event-channel-points-header {
-    padding: 18px;
+    padding: 4px 10px;
     background: #ffffff;
     color: #000000;
 }
