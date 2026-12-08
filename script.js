@@ -332,23 +332,30 @@ function appendEventTextWithUsername(container, text, username, usernameColor) {
   container.appendChild(nameElement);
 }
 
-function addEventBlock(className, text, message = "", username = "", usernameColor = "#FFFFFF") {
+function addEventBlock(className, text, message = "", username = "", usernameColor = "#FFFFFF", iconPath = "") {
   const eventElement = document.createElement("div");
   eventElement.className = "chat-event " + className;
 
-  if (message) {
-    const header = document.createElement("div");
-    header.className = "chat-event-header";
-    appendEventTextWithUsername(header, text, username, usernameColor);
+  const header = document.createElement("div");
+  header.className = message ? "chat-event-header" : "chat-event-title";
 
+  if (iconPath) {
+    const icon = document.createElement("img");
+    icon.className = "chat-event-icon";
+    icon.src = iconPath;
+    icon.alt = "";
+    icon.setAttribute("aria-hidden", "true");
+    header.appendChild(icon);
+  }
+
+  appendEventTextWithUsername(header, text, username, usernameColor);
+  eventElement.appendChild(header);
+
+  if (message) {
     const body = document.createElement("div");
     body.className = "chat-event-message";
     body.textContent = message;
-
-    eventElement.appendChild(header);
     eventElement.appendChild(body);
-  } else {
-    appendEventTextWithUsername(eventElement, text, username, usernameColor);
   }
 
   chatContainer.appendChild(eventElement);
@@ -373,10 +380,11 @@ function displayFollow(data) {
   const username = truncateUsername(data.name);
   addEventBlock(
     "chat-event-filled",
-    "FOLLOW : " + username,
+    username + " vient de se follow",
     "",
     username,
-    getEventUsernameColor(data, data.name)
+    getEventUsernameColor(data, data.name),
+    "./assets/icon-follow.svg"
   );
 }
 
@@ -388,14 +396,16 @@ function displaySubscription(data) {
   const message = String(data.message || "").trim();
   const isResub = months > 1;
 
-  const text = isResub
-    ? "RESUB " + months + " mois : " + username
-    : "SUB : " + username;
+  const text = username + (isResub
+    ? " vient de se resub"
+    : " vient de se sub");
+
+  const iconPath = "./assets/icon-sub.svg";
 
   if (message) {
-    addEventBlock("chat-event-outlined", text, message, username, getEventUsernameColor(data, data.name));
+    addEventBlock("chat-event-outlined", text, message, username, getEventUsernameColor(data, data.name), iconPath);
   } else {
-    addEventBlock("chat-event-filled", text, "", username, getEventUsernameColor(data, data.name));
+    addEventBlock("chat-event-filled", text, "", username, getEventUsernameColor(data, data.name), iconPath);
   }
 }
 
