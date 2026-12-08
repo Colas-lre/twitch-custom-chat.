@@ -525,9 +525,11 @@ function initializeChatAnimations() {
 
     Array.from(log.children).forEach(element => {
       if (!element.classList.contains("deleted")) {
+        // offsetTop mesure la position dans la mise en page, sans tenir compte
+        // des transforms appliqués par les animations Web Animations API.
         positions.set(
           element,
-          element.getBoundingClientRect().top
+          element.offsetTop
         );
       }
     });
@@ -569,6 +571,10 @@ function initializeChatAnimations() {
       const difference = oldTop - newTop;
 
       if (Math.abs(difference) > 1) {
+        // Une animation précédente peut encore être active si plusieurs
+        // suppressions/ajouts se produisent rapidement.
+        element.getAnimations().forEach(animation => animation.cancel());
+
         element.animate(
           [
             {
@@ -581,7 +587,7 @@ function initializeChatAnimations() {
           {
             duration: DURATION,
             easing: EASING,
-            fill: "both"
+            fill: "none"
           }
         );
       }
