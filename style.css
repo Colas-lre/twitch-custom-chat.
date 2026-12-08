@@ -257,7 +257,9 @@ body {
     flex: 0 0 20px;
     width: 20px;
     height: 22px;
-    object-fit: contain;
+    background-color: var(--chat-event-icon-color, #000000);
+    -webkit-mask: var(--chat-event-icon-url) center / contain no-repeat;
+    mask: var(--chat-event-icon-url) center / contain no-repeat;
 }
 
 /* Les pseudos et textes des bandeaux restent toujours noirs. */
