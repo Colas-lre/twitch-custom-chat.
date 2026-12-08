@@ -265,55 +265,76 @@ function shouldDisplayEvent(type, data, details = []) {
 function displayFollow(data) {
   const username = getEventUsername(data || {});
   if (!shouldDisplayEvent("follow", data, [])) return;
-  createEventBlock(FOLLOW_ICON, " vient de se follow", username);
+  createEventBlock(SUB_ICON, " vient de se follow", username);
+}
+
+function getEventCount(data, fields, fallback = 0) {
+  for (const field of fields) {
+    const value = Number(data && data[field]);
+    if (Number.isFinite(value) && value > 0) return value;
+  }
+  return fallback;
 }
 
 function displayGiftSubscription(data) {
   const username = getEventUsername(data || {});
-  const rawCount =
-    data.amount ||
-    data.quantity ||
-    data.giftCount ||
-    data.gift_count ||
-    data.total ||
-    data.count ||
-    1;
-  const count = Math.max(1, Number(rawCount) || 1);
+  const count = getEventCount(data, [
+    "giftCount", "gift_count", "quantity", "count", "total", "amount"
+  ], 1);
 
   if (!shouldDisplayEvent("gift-subscription", data, [count])) return;
 
   createEventBlock(
     SUB_ICON,
-    " vient d'offrir " + count + " subs !!",
+    " vient d'offrir " + count + " subs",
     username
   );
 }
 
-function displaySubscription(data) {
+function displaySubscription(data, forceResub = false) {
   const username = getEventUsername(data || {});
-  const amount = Math.max(1, Number(data.amount || data.months || data.streakMonths) || 1);
-  const plan = String(data.subPlan || data.plan || data.tier || "").toLowerCase();
-  const isPrime = plan.includes("prime");
-  const isResub = amount > 1 || Boolean(data.isResub);
-
+  const months = getEventCount(data, [
+    "months", "streakMonths", "streak_months",
+    "cumulativeMonths", "cumulative_months", "totalMonths"
+  ], 1);
+  const isResub = forceResub || Boolean(data.isResub || data.is_resub) ||
+    months > 1;
   const message = String(data.message || "").trim();
-  if (!shouldDisplayEvent("subscription", data, [plan, amount, message])) return;
 
-  let announcement;
+  if (!shouldDisplayEvent("subscription", data, [months, message, isResub])) return;
 
-  if (isPrime) {
-    announcement = " vient de se sub prime";
-  } else if (isResub) {
-    announcement = " vient de se resub · " + amount + " mois";
-  } else {
-    announcement = " vient de se sub";
-  }
+  const announcement = isResub
+    ? " vient de se resub · " + months + " mois"
+    : " vient de se sub";
+
+  createEventBlock(SUB_ICON, announcement, username, message);
+}
+
+function displayRaid(data) {
+  const username = getEventUsername(data || {});
+  const viewers = getEventCount(data, [
+    "viewers", "viewerCount", "viewer_count", "amount", "count"
+  ], 0);
+
+  if (!shouldDisplayEvent("raid", data, [viewers])) return;
 
   createEventBlock(
     SUB_ICON,
-    announcement,
-    username,
-    message
+    " nous raids avec " + viewers + " viewers",
+    username
+  );
+}
+
+function displayBits(data) {
+  const username = getEventUsername(data || {});
+  const bits = getEventCount(data, ["bits", "amount", "quantity", "count"], 0);
+
+  if (!shouldDisplayEvent("bits", data, [bits])) return;
+
+  createEventBlock(
+    SUB_ICON,
+    " vient d'offrir " + bits + " bits",
+    username
   );
 }
 
@@ -376,7 +397,7 @@ function handleTwitchEvent(listener, event) {
   const data = event.data || event;
 
   const eventName = (normalizedListener + " " + eventType)
-    .replace(/[_\s]/g, "-");
+    .replace(/[_\\s]/g, "-");
 
   if (eventName.includes("channelpointsredemption") ||
       eventName.includes("channel-points-redemption") ||
@@ -390,20 +411,29 @@ function handleTwitchEvent(listener, event) {
     return true;
   }
 
+  if (eventName.includes("raid")) {
+    displayRaid(data);
+    return true;
+  }
+
+  if (eventName.includes("cheer") || eventName.includes("bits")) {
+    displayBits(data);
+    return true;
+  }
+
   const giftFlag = [
-    data.gifted,
-    data.isGift,
-    data.gift,
-    data.communityGift,
-    data.isCommunityGift,
-    data.giftedSub
-  ].some(value => value === true || value === 1 || String(value).toLowerCase() === "true");
+    data.gifted, data.isGift, data.gift, data.communityGift,
+    data.isCommunityGift, data.giftedSub, data.is_gift
+  ].some(value =>
+    value === true || value === 1 || String(value).toLowerCase() === "true"
+  );
 
   if (
     eventName.includes("sub-gift") ||
     eventName.includes("subscription-gift") ||
     eventName.includes("community-gift") ||
     eventName.includes("gifted-sub") ||
+    eventName.includes("giftedsub") ||
     giftFlag
   ) {
     displayGiftSubscription(data);
@@ -411,12 +441,19 @@ function handleTwitchEvent(listener, event) {
   }
 
   if (
+    eventName.includes("resub") ||
+    eventName.includes("re-sub")
+  ) {
+    displaySubscription(data, true);
+    return true;
+  }
+
+  if (
     eventName.includes("subscription") ||
     eventName.includes("subscriber") ||
-    eventName.includes("resub") ||
     eventName.includes("sub-latest")
   ) {
-    displaySubscription(data);
+    displaySubscription(data, false);
     return true;
   }
 
