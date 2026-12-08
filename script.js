@@ -322,14 +322,17 @@ function appendEventTextWithUsername(container, text, username, usernameColor) {
   }
 
   const prefix = text.slice(0, usernameIndex);
+  const suffix = text.slice(usernameIndex + username.length);
 
-  // Le préfixe, y compris le nombre de mois des RESUB, garde le style normal.
+  // Le texte avant et après le pseudo reste affiché normalement.
   container.appendChild(document.createTextNode(prefix));
 
   const nameElement = document.createElement("span");
   nameElement.textContent = username;
   nameElement.style.color = usernameColor;
   container.appendChild(nameElement);
+
+  container.appendChild(document.createTextNode(suffix));
 }
 
 function addEventBlock(className, text, message = "", username = "", usernameColor = "#FFFFFF", iconPath = "") {
@@ -384,7 +387,7 @@ function displayFollow(data) {
     "",
     username,
     getEventUsernameColor(data, data.name),
-    "./assets/icon-follow.svg"
+    "https://colas-lre.github.io/twitch-custom-chat./assets/icon-follow.svg"
   );
 }
 
@@ -400,7 +403,7 @@ function displaySubscription(data) {
     ? " vient de se resub"
     : " vient de se sub");
 
-  const iconPath = "./assets/icon-sub.svg";
+  const iconPath = "https://colas-lre.github.io/twitch-custom-chat./assets/icon-sub.svg";
 
   if (message) {
     addEventBlock("chat-event-outlined", text, message, username, getEventUsernameColor(data, data.name), iconPath);
