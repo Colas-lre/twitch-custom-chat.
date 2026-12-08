@@ -320,11 +320,18 @@ function addEventBlock(className, text, message = "", username = "", usernameCol
   header.className = message ? "chat-event-header" : "chat-event-title";
 
   if (iconPath) {
-    const icon = document.createElement("img");
+    const icon = document.createElement("span");
     icon.className = "chat-event-icon";
-    icon.src = iconPath;
-    icon.alt = "";
     icon.setAttribute("aria-hidden", "true");
+
+    const iconColor = eventElement.classList.contains("chat-event-sub-prime")
+      ? "#00a9e3"
+      : eventElement.classList.contains("chat-event-sub-gold")
+        ? "#ffc200"
+        : "#000000";
+
+    icon.style.setProperty("--chat-event-icon-color", iconColor);
+    icon.style.setProperty("--chat-event-icon-url", 'url("' + iconPath + '")');
     header.appendChild(icon);
   }
 
