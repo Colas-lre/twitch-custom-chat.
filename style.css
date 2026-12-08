@@ -147,12 +147,6 @@ body {
 
 /* BADGES VOLONTAIREMENT NON AFFICHÉS */
 
-/* FOND TRANSPARENT */
-
-.chat-message {
-    background: transparent !important;
-}
-
 
 /* =========================================
    ÉVÉNEMENTS TWITCH : FOLLOW / SUB / RESUB
