@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg id="Follow" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 475 500">
+  <g id="Corp">
+    <path d="M475,500H0c0-131.17,106.33-237.5,237.5-237.5S475,368.83,475,500Z"/>
+  </g>
+  <g id="Tête">
+    <circle cx="237.5" cy="125" r="125"/>
+  </g>
+</svg>
