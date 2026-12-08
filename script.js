@@ -473,13 +473,30 @@ window.addEventListener("onEventReceived", function(obj) {
 
 
 
-  if (
-    listener === "event" &&
-    event &&
-    event.type === "channelPointsRedemption"
-  ) {
-    displayChannelPointsRedemption(event.data);
-    return;
+  if (listener === "event" && event) {
+    const eventType = String(event.type || "").toLowerCase();
+    const eventData = event.data || event;
+
+    if (eventType === "channelpointsredemption") {
+      displayChannelPointsRedemption(eventData);
+      return;
+    }
+
+    // StreamElements peut aussi transmettre les follows et abonnements
+    // via le listener générique "event", avec les informations dans data.
+    if (eventType.includes("follow")) {
+      displayFollow(eventData);
+      return;
+    }
+
+    if (
+      eventType.includes("subscription") ||
+      eventType.includes("subscriber") ||
+      eventType.includes("resub")
+    ) {
+      displaySubscription(eventData);
+      return;
+    }
   }
 
   if (listener === "follower-latest") {
