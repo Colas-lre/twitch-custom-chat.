@@ -195,6 +195,33 @@ body {
     align-items: center;
     gap: 14px;
     width: 100%;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+#chat-messages .chat-event-text {
+    display: flex;
+    align-items: center;
+    flex: 1 1 auto;
+    min-width: 0;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+#chat-messages .chat-event-prefix,
+#chat-messages .chat-event-suffix {
+    flex: 0 0 auto;
+    white-space: nowrap;
+}
+
+#chat-messages .chat-event-username {
+    display: block;
+    flex: 0 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 #chat-messages .chat-event-header {
