@@ -573,7 +573,7 @@ function initializeChatAnimations() {
       if (oldTop === undefined) {
         element.animate(
           [
-            { transform: "translateY(calc(100% + 7px))" },
+            { transform: "translateY(calc(100% + 15px))" },
             { transform: "translateY(0)" }
           ],
           {
